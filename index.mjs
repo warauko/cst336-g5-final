@@ -42,6 +42,10 @@ app.get('/login', (req, res) => {
 
 });
 
+app.get('/results', isUserAuthenticated, (req,res) => {
+    res.render('results.ejs');
+})
+
 
 app.post('/login', async (req, res) => {
     let username = req.body.username;
@@ -93,16 +97,6 @@ app.post('/createUser', async (req, res) => {
     res.redirect('/');
 
 });
-
-app.get('/quotesList', isUserAuthenticated, async (req, res) => {
-
-
-    let query = 'SELECT * FROM quotes';
-    const [rows] = await pool.query(query);
-    console.log(rows);
-    
-    res.render('quotes.ejs', {quotes: rows});
-})
 
 app.get('/logOut', isUserAuthenticated, async (req,res) => {
     req.session.destroy(callBack => {
