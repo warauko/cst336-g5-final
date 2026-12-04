@@ -19,7 +19,9 @@ const pool = mysql.createPool({
     password: "r6xaiabyag6shdly",
     database: "ganauoglop98hv4t",
     connectionLimit: 10,
-    waitForConnections: true
+    waitForConnections: true,
+    connectTimeout: 30000,
+    enableKeepAlive: true
 });
 
 app.set('trust proxy', 1)
@@ -169,11 +171,21 @@ async function showAccount(req, res, userId) {
 
 app.get('/account', async (req, res) => {
     if (!req.session.userId) return res.redirect('/login');
-    await showAccount(req, res, req.session.userId);
+    try {
+        await showAccount(req, res, req.session.userId);
+    } catch (err) {
+        console.error('Account page error:', err);
+        res.status(500).send('Could not load the account. Please try again.');
+    }
 });
 
 app.get('/account/:userId', async (req, res) => {
-    await showAccount(req, res, req.params.userId);
+    try {
+        await showAccount(req, res, req.params.userId);
+    } catch (err) {
+        console.error('Account page error:', err);
+        res.status(500).send('Could not load the account. Please try again.');
+    }
 });
 
 
