@@ -11,7 +11,7 @@ let holdableItems = null;
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
 
-app.use(express.urlencoded({extended:true}));
+app.use(express.urlencoded({ extended: true }));
 
 const pool = mysql.createPool({
     host: "w1h4cr5sb73o944p.cbetxkdyhwsb.us-east-1.rds.amazonaws.com",
@@ -24,7 +24,7 @@ const pool = mysql.createPool({
 
 app.set('trust proxy', 1)
 app.use(session({
-    secret:'keyboard-cat',
+    secret: 'keyboard-cat',
     resave: false,
     saveUninitialized: true,
 }));
@@ -36,15 +36,15 @@ app.use((req, res, next) => {
 
 
 app.get('/', isUserAuthenticated, (req, res) => {
-  res.render('home.ejs');
+    res.render('home.ejs');
 });
 
 
 app.get('/login', (req, res) => {
-  res.render('login.ejs');
+    res.render('login.ejs');
 });
 
-app.get('/results', isUserAuthenticated, (req,res) => {
+app.get('/results', isUserAuthenticated, (req, res) => {
     res.render('results.ejs');
 })
 
@@ -58,10 +58,10 @@ app.post('/login', async (req, res) => {
 
     let [rows] = await pool.query(checkUserQuery, params);
 
-    if (rows.length > 0 && await bcrypt.compare(password, rows[0].Password.trim())){
+    if (rows.length > 0 && await bcrypt.compare(password, rows[0].Password.trim())) {
 
         req.session.authenticated = true;
-        req.session.role ='admin';
+        req.session.role = 'admin';
         req.session.username = username;
         req.session.userId = rows[0].UserID;   // needed by Accounts, Teams and Items
 
@@ -69,7 +69,7 @@ app.post('/login', async (req, res) => {
 
     } else {
 
-        res.render('login.ejs', {error : 'Bad'});
+        res.render('login.ejs', { error: 'Bad' });
 
     }
 })
@@ -85,7 +85,7 @@ app.post('/createUser', async (req, res) => {
     let createUserSql = `INSERT INTO Users (username, Password)
                VALUES (?, ?)`;
 
-    let hashedPassword = await bcrypt.hash(password,10);
+    let hashedPassword = await bcrypt.hash(password, 10);
 
     let params = [username, hashedPassword];
 
@@ -95,14 +95,14 @@ app.post('/createUser', async (req, res) => {
 });
 
 
-app.get('/logOut', isUserAuthenticated, async (req,res) => {
+app.get('/logOut', isUserAuthenticated, async (req, res) => {
     req.session.destroy(callBack => {
         res.redirect('/')
     });
 })
 
-app.get("/dbTest", async(req, res) => {
-  try {
+app.get("/dbTest", async (req, res) => {
+    try {
         const [rows] = await pool.query("SELECT CURDATE()");
         res.send(rows);
     } catch (err) {
@@ -219,14 +219,40 @@ app.post('/items/select', async (req, res) => {
 });
 
 
-app.listen(3000, ()=>{
+app.listen(3000, () => {
     console.log("Express server running on http://localhost:3000")
 });
 
-function isUserAuthenticated(req, res, next){
-    if (req.session.authenticated){
+function isUserAuthenticated(req, res, next) {
+    if (req.session.authenticated) {
         next();
     } else {
         res.redirect('/login')
     }
 }
+
+app.get('/moves', async (req, res) => {
+
+    const perPage = 24;
+    const pageNumber = Number(req.query.page) || 1;
+
+    if (pageNumber < 1){
+        pageNumber = 1;
+    }
+     const pageStartIndex = (pageNumber - 1) * perPage;
+   
+
+    let movesList = await P.getMovesList({ limit: perPage, offset: pageStartIndex});
+    const numberOfPages = Math.ceil(movesList.count / perPage);
+
+    res.render("moves.ejs", { move: null, moves: movesList.results, pageNumber: pageNumber, numberOfPages:numberOfPages});
+
+})
+
+app.get('/searchMoves', async (req, res) => {
+    let moveName = req.query.moveName;
+    let move = await P.getMoveByName(moveName);
+
+    res.render("moves.ejs", { move: move, moves: [], pageNumber: 1, numberOfPages: 1})
+
+})

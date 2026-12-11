@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moves | Pokebuilder</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+    <h1>Pokemon Moves</h1>
+    <form action="/searchMoves" method="get">
+        <label for="moveName">Search Move:</label>
+        <input type="text" id="moveName" name="moveName">
+        <button type="submit">Search</button>
+    </form>
+        <% if (move != null){ %>
+            <h2><%= move.name%></h2>
+            <p> Type: <%= move.type.name %>
+            <p> Damage: <%= move.damage_class.name%>
+            <p> Power: <%= move.power%>
+            <p> Accuracy: <%= move.accuracy %>
+            <p> pp: <%= move.pp %>
+
+       <% } else { %>
+
+            <% for(let i = 0; i < moves.length; i++){ %>
+                <p>
+                    <a href="/searchMoves?moveName=<%= moves[i].name %>"> 
+                        <%= moves[i].name %>
+                    </a>
+                </p>
+         <%  } %>
+       <%  } %>
+
+        <div class="pager">
+        <% if (pageNumber > 1) { %><a href="/moves?page=<%= pageNumber - 1 %>">Prev</a><% } %>
+        Page <%= pageNumber %> of <%= numberOfPages %>
+        <% if (pageNumber < numberOfPages) { %><a href="/moves?page=<%= pageNumber + 1 %>">Next</a><% } %>
+    </div>
+    
+</body>
+</html>
