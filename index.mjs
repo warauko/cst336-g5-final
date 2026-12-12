@@ -245,14 +245,17 @@ app.get('/moves', async (req, res) => {
     let movesList = await P.getMovesList({ limit: perPage, offset: pageStartIndex});
     const numberOfPages = Math.ceil(movesList.count / perPage);
 
-    res.render("moves.ejs", { move: null, moves: movesList.results, pageNumber: pageNumber, numberOfPages:numberOfPages});
+    res.render("moves.ejs", { move: null, moves: movesList.results, error: null, pageNumber: pageNumber, numberOfPages:numberOfPages});
 
 })
 
 app.get('/searchMoves', async (req, res) => {
     let moveName = req.query.moveName;
-    let move = await P.getMoveByName(moveName);
 
-    res.render("moves.ejs", { move: move, moves: [], pageNumber: 1, numberOfPages: 1})
-
+    try{
+        let move = await P.getMoveByName(moveName);
+        res.render("moves.ejs", { move: move, moves: [], error: null, pageNumber: 1, numberOfPages: 1})
+    } catch (err){
+        res.render("moves.ejs", { move: null, moves: [], error: "Move not found", pageNumber: 1, numberOfPages: 1})
+    }
 })

@@ -14,6 +14,11 @@
         <input type="text" id="moveName" name="moveName">
         <button type="submit">Search</button>
     </form>
+
+         <% if (error != null){ %>
+            <p><%= error%></p>
+         <% } %>
+         
         <% if (move != null){ %>
             <h2><%= move.name%></h2>
             <p> Type: <%= move.type.name %>
