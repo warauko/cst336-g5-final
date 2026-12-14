@@ -8,6 +8,26 @@ const app = express();
 const P = new Pokedex();
 let holdableItems = null;
 
+const ITEM_CATEGORIES = {
+    'held-items': 'Held Items',
+    'choice': 'Choice Items',
+    'type-enhancement': 'Type Boosters',
+    'plates': 'Plates',
+    'species-specific': 'Species-Specific',
+    'bad-held-items': 'Bad Held Items',
+    'effort-training': 'EV Training',
+    'training': 'Training'
+};
+const categoryCache = {};
+
+async function itemsInCategory(category) {
+    if (!categoryCache[category]) {
+        const data = await P.getItemCategoryByName(category);
+        categoryCache[category] = new Set(data.items.map(i => i.name));
+    }
+    return categoryCache[category];
+}
+
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
 
@@ -196,15 +216,25 @@ app.get('/items', async (req, res) => {
     }
 
     const search = (req.query.search || '').trim().toLowerCase();
+    const category = ITEM_CATEGORIES[req.query.category] ? req.query.category : '';
+    const sort = req.query.sort === 'za' ? 'za' : 'az';
+
     let names = holdableItems;
     if (search) names = names.filter(n => n.includes(search.replace(/\s+/g, '-')));
+
+    if (category) {
+        const inCategory = await itemsInCategory(category);
+        names = names.filter(n => inCategory.has(n));
+    }
+
+    if (sort === 'za') names = [...names].reverse();
 
     const perPage = 24;
     const pages = Math.max(1, Math.ceil(names.length / perPage));
     const page = Math.min(Math.max(1, Number(req.query.page) || 1), pages);
     const pageNames = names.slice((page - 1) * perPage, page * perPage);
 
-    const details = await P.getItemByName(pageNames);
+    const details = pageNames.length ? await P.getItemByName(pageNames) : [];
     const items = details.map(d => ({
         id: d.id,
         name: d.names.find(n => n.language.name === 'en')?.name || d.name,
@@ -215,7 +245,10 @@ app.get('/items', async (req, res) => {
     const teamId = req.query.teamId;
     const slot = req.query.slot;
 
-    res.render('items', { items, page, pages, search, teamId, slot });
+    res.render('items', {
+        items, page, pages, search, teamId, slot,
+        category, sort, categories: ITEM_CATEGORIES, total: names.length
+    });
 });
 
 app.post('/items/select', async (req, res) => {
