@@ -1,46 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Items | Pokebuilder</title>
-    <link rel="stylesheet" href="/css/styles.css">
-</head>
-<body>
+<%- include('partials/header', { title: 'Items' }) %>
     <div class="items-head">
         <h1><%= teamId ? 'Choose Item For Slot ' + slot : 'Items' %></h1>
         <% if (teamId) { %><a href="/teambuilder/<%= teamId %>">Back</a><% } %>
     </div>
 
-    <form method="get" action="/items" class="filters">
-    <div>
-        <label for="search">Search</label>
-        <input type="text" id="search" name="search" value="<%= search %>" placeholder="e.g. leftovers">
-    </div>
-
-    <div>
-        <label for="category">Category</label>
-        <select id="category" name="category">
-            <option value="">All categories</option>
-            <% for (const [value, label] of Object.entries(categories)) { %>
-                <option value="<%= value %>" <%= value === category ? 'selected' : '' %>><%= label %></option>
-            <% } %>
-        </select>
-    </div>
-
-    <fieldset>
-        <legend>Sort</legend>
-        <label><input type="radio" name="sort" value="az" <%= sort === 'az' ? 'checked' : '' %>> A → Z</label>
-        <label><input type="radio" name="sort" value="za" <%= sort === 'za' ? 'checked' : '' %>> Z → A</label>
-    </fieldset>
-
-    <% if (teamId) { %>
-        <input type="hidden" name="teamId" value="<%= teamId %>">
-        <input type="hidden" name="slot" value="<%= slot %>">
-    <% } %>
-
-    <button type="submit">Apply</button>
-    <a href="/items<%= teamId ? '?teamId=' + teamId + '&slot=' + slot : '' %>">Clear</a>
-    <span class="result-count"><%= total %> items</span>
+    <form method="get" action="/items">
+        <input name="search" value="<%= search %>" placeholder="Search items">
+        <% if (teamId) { %>
+            <input type="hidden" name="teamId" value="<%= teamId %>">
+            <input type="hidden" name="slot" value="<%= slot %>">
+        <% } %>
+        <button>Search</button>
     </form>
 
     <div class="item-grid">
@@ -61,11 +31,9 @@
         <% }) %>
     </div>
 
-    <%const pageLink = p => '/items?' + new URLSearchParams({page: p, search, category, sort,...(teamId ? { teamId, slot } : {})}).toString();%>
     <div class="pager">
-        <% if (page > 1) { %><a href="<%= pageLink(page - 1) %>">Prev</a><% } %>
+        <% if (page > 1) { %><a href="?page=<%= page - 1 %>&search=<%= search %>" class="btn">Prev</a><% } %>
         Page <%= page %> of <%= pages %>
-        <% if (page < pages) { %><a href="<%= pageLink(page + 1) %>">Next</a><% } %>
+        <% if (page < pages) { %><a href="?page=<%= page + 1 %>&search=<%= search %>" class="btn">Next</a><% } %>
     </div>
-</body>
-</html>
+<%- include('partials/footer') %>

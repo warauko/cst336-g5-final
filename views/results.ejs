@@ -1,12 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Results</title>
-</head>
-<body>
-    <p>results</p>
+<%- include('partials/header', { title: locals.mon ? mon.name : 'Results' }) %>
+    <% if (locals.mon) { %>
+        <a href="/pokemon"><strong><button>Back</button></strong></a>
+        <section class="build pokemon-detail">
+            <h1>
+                <%= mon.name %> <small><br>Dex No. #<%= mon.id %></small>
+            </h1>
+            <img src="<%= mon.img %>" alt="<%= mon.name %>">
 
-</body>
-</html>
+            <p><strong>Species:</strong> <%= mon.species %></p>
+
+            <p><strong>Type:</strong>
+                <% mon.types.forEach(t=> { %>
+                    <img class="type-icon" src="<%= t.icon %>" alt="<%= t.name %>">
+                    <% }) %>
+            </p>
+            <p><strong>Abilities:</strong>
+                <%= mon.abilities %>
+            </p>
+            <p><strong>Height:</strong>
+                <%= mon.height %> m · <strong>Weight:</strong>
+                    <%= mon.weight %> kg
+            </p>
+
+            <h2>Base Stats</h2>
+            <table class="stats">
+                <% mon.stats.forEach(s=> { %>
+                    <tr>
+                        <td>
+                            <%= s.name %>
+                        </td>
+                        <td class="stat-value">
+                            <%= s.value %>
+                        </td>
+                        <td class="stat-bar">
+                            <div class="<%= s.value >= 80 ? 'high' : s.value >= 60 ? 'mid' : 'low' %>"
+                                style="width: <%= s.value / 255 * 100 %>%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+                        <tr>
+                            <td>total</td>
+                            <td class="stat-value">
+                                <%= mon.stats.reduce((sum, s)=> sum + s.value, 0) %>
+                            </td>
+                            <td></td>
+                        </tr>
+            </table>
+        </section>
+        <% } else { %>
+            <h1>No results</h1>
+            <% } %>
+                <%- include('partials/footer') %>

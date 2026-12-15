@@ -1,4 +1,6 @@
+
 <!DOCTYPE html>
+<%- include('partials/header', { title: 'Register' }) %>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,17 +8,21 @@
     <title>Document</title>
 </head>
 <body>
-    <h1>Create User</h1>
+<section class="form-card">
+    <h1>Create Account</h1>
     <form action="/createUser" method="post">
         <label for="username-input">Username</label>
-        <input id="username-input" name="username">
-        <br/>
-        <label for="password-input">Password</label>
-        <input id="password-input" name="password">
+        <input id="username-input" name="username" required>
 
-        <button>Create User</button>
-        
+        <label for="password-input">Password</label>
+        <input id="password-input" name="password" type="password" required>
+
+        <div class="form-actions">
+            <button>Create Account</button>
+            <a class="btn btn-secondary" href="/login">Back to Log In</a>
+        </div>
     </form>
-    
+</section>
 </body>
+<%- include('partials/footer') %>
 </html>

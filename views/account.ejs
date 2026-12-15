@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+    <%- include('partials/header', { title: 'Profile' }) %>
 <head>
     <meta charset="UTF-8">
     <title><%= user.username %> | Pokebuilder</title>
@@ -58,4 +59,5 @@
         </form>
     <% } %>
 </body>
+<%- include('partials/footer') %>
 </html>
