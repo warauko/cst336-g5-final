@@ -3,25 +3,30 @@
         <h1>Pokémon</h1>
     </div>
     <form method="get" action="/pokemon">
-        <input name="search" value="<%= search %>" placeholder="Search Pokémon">
+        <% if (teamId) { %>
+            <input type="hidden" name="teamId" value="<%= teamId %>">
+            <input type="hidden" name="slot" value="<%= slot %>">
+            <% } %>
+                <input name="search" value="<%= search %>" placeholder="Search Pokémon">
 
-        <select name="type">
-            <option value="">All types</option>
-            <% types.forEach(t=> { %>
-                <option value="<%= t %>" <%=t===type ? 'selected' : '' %>><%= t.charAt(0).toUpperCase() + t.slice(1) %>
-                </option>
-                <% }) %>
-        </select>
+                <select name="type">
+                    <option value="">All types</option>
+                    <% types.forEach(t=> { %>
+                        <option value="<%= t %>" <%=t===type ? 'selected' : '' %>><%= t.charAt(0).toUpperCase() +
+                                t.slice(1) %>
+                        </option>
+                        <% }) %>
+                </select>
 
-        <select name="region">
-            <option value="">All regions</option>
-            <% Object.entries(regions).forEach(([key, r])=> { %>
-                <option value="<%= key %>" <%=key===region ? 'selected' : '' %>><%= r.label %>
-                </option>
-                <% }) %>
-        </select>
+                <select name="region">
+                    <option value="">All regions</option>
+                    <% Object.entries(regions).forEach(([key, r])=> { %>
+                        <option value="<%= key %>" <%=key===region ? 'selected' : '' %>><%= r.label %>
+                        </option>
+                        <% }) %>
+                </select>
 
-        <button>Search</button>
+                <button>Search</button>
     </form>
     <% if (pokemon.length===0) { %>
         <p>No Pokémon found.</p>
@@ -30,7 +35,7 @@
             <div class="item-grid">
                 <% pokemon.forEach(mon=> { %>
                     <div class="item-card">
-                        <a href="/pokemon/<%= mon.name %>">
+                        <a href="/pokemon/<%= mon.name %><%= teamId ? '?teamId=' + teamId + '&slot=' + slot : '' %>">
                             <img src="<%= mon.img %>" alt="<%= mon.name %>">
                             <strong>
                                 <%= mon.name %>
