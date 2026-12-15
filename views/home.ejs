@@ -1,18 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-   <%- include('partials/header', { title: 'Home' }) %> 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pokebuilder</title>
-</head>
-<body>
+<%- include('partials/header', { title: 'Home' }) %>
+    <section class="items-head">
+        <h1>Welcome to Pokebuilder</h1>
+    </section>
+    <p>Look up Pokémon, moves and items, then save your own team builds.</p>
 
-
-    <a href="/logout">
-        <button type="button"> Log Out</button>
-    </a>
-    
-</body>
+    <div class="item-grid">
+        <a class="item-card" href="/pokemon">
+            <strong>Pokémon</strong>
+            <p>Browse every Pokémon and filter by type and region.</p>
+        </a>
+        <a class="item-card" href="/moves">
+            <strong>Moves</strong>
+            <p>Search moves and see their power, accuracy and PP.</p>
+        </a>
+        <a class="item-card" href="/items">
+            <strong>Items</strong>
+            <p>Find held items by category, A→Z or Z→A.</p>
+        </a>
+        <a class="item-card" href="/account">
+            <strong>My Builds</strong>
+            <p>See your saved teams and create a new build.</p>
+        </a>
+    </div>
 <%- include('partials/footer') %>
-</html>
