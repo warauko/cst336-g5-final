@@ -275,6 +275,8 @@ app.listen(3000, () => {
     console.log("Express server running on http://localhost:3000")
 });
 
+// Use this middleware function to restrict access 
+// to users in pages where they need to be logged in
 function isUserAuthenticated(req, res, next) {
     if (req.session.authenticated) {
         next();
@@ -395,7 +397,7 @@ app.get('/moves', async (req, res) => {
     }
 });
 
-app.get('/searchMoves', async (req, res) => {
+app.get('/searchMoves', isUserAuthenticated, async (req, res) => {
     let moveName = req.query.moveName;
 
     try {

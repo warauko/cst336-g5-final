@@ -1,36 +1,25 @@
 <%- include('partials/header', { title: 'Home' }) %>
-<style>
-    /* Only lays out the home menu; header and footer are left to styles.css like every other page */
-    .home-page {
-        min-height: calc(100vh - 14rem);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-    }
-    .home-menu {
-        display: grid;
-        width: max-content;
-        gap: 0.6rem;
-    }
-    .home-menu a { text-decoration: none; }
-    .home-menu button { width: 100%; }
-</style>
+    <section class="items-head">
+        <h1>Welcome to Pokebuilder</h1>
+    </section>
+    <p>Look up Pokémon, moves and items, then save your own team builds.</p>
 
-<div class="home-page">
-    <h1>PokeBuilder</h1>
-    <nav class="home-menu">
-        <a href="/pokemon"><button type="button">Pokedex</button></a>
-        <a href="/moves"><button type="button">Moves</button></a>
-        <a href="/items"><button type="button">Items</button></a>
-        <a href="/account"><button type="button">My Teams</button></a>
-
-        <% if (userId) { %>
-            <a href="/logout"><button type="button">Log Out</button></a>
-        <% } else { %>
-            <a href="/login"><button type="button">Log In</button></a>
-        <% } %>
-    </nav>
-</div>
+    <div class="item-grid">
+        <a class="item-card" href="/pokemon">
+            <strong>Pokémon</strong>
+            <p>Browse every Pokémon and filter by type and region.</p>
+        </a>
+        <a class="item-card" href="/moves">
+            <strong>Moves</strong>
+            <p>Search moves and see their power, accuracy and PP.</p>
+        </a>
+        <a class="item-card" href="/items">
+            <strong>Items</strong>
+            <p>Find held items by category, A→Z or Z→A.</p>
+        </a>
+        <a class="item-card" href="/account">
+            <strong>My Builds</strong>
+            <p>See your saved teams and create a new build.</p>
+        </a>
+    </div>
 <%- include('partials/footer') %>

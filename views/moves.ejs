@@ -7,30 +7,43 @@
         <p><%= error %></p>
     <% } %>
 
-    <% if (move != null) { %>
-        <h2><%= move.name %></h2>
-        <%
-            const effect = (move.effect_entries || []).find(e => e.language.name === 'en');
-            const flavor = (move.flavor_text_entries || []).filter(f => f.language.name === 'en').pop();
-            const raw = (effect && effect.short_effect) || (flavor && flavor.flavor_text) || '';
-            // Some effects contain a $effect_chance placeholder
-            const description = raw
-                .replace(/\$effect_chance/g, move.effect_chance ?? '')
-                .replace(/\s+/g, ' ')
-                .trim();
-        %>
-        <p class="move-description"><%= description || 'No description available.' %></p>
-        <p>Type: <%= move.type.name %></p>
-        <p>Damage: <%= move.damage_class.name %></p>
-        <p>Power: <%= move.power %></p>
-        <p>Accuracy: <%= move.accuracy %></p>
-        <p>PP: <%= move.pp %></p>
-        <p><a href="/moves" class="btn">Back to all moves</a></p>
-    <% } else { %>
-        <form method="get" action="/searchMoves">
-            <input name="moveName" placeholder="Search moves">
-            <button>Search</button>
-        </form>
+        <form action="/moves" method="get">
+    <label for="type">Filter by Type:</label>
+    <select name="type" id="type">
+        <option value="">All Types</option>
+        <option value="fire">Fire</option>
+        <option value="water">Water</option>
+        <option value="grass">Grass</option>
+        <option value="electric">Electric</option>
+        <option value="psychic">Psychic</option>
+        <option value="normal">Normal</option>
+        <option value="ice">Ice</option>
+        <option value="dragon">Dragon</option>
+        <option value="dark">Dark</option>
+        <option value="fighting">Fighting</option>
+        <option value="poison">Poison</option>
+        <option value="ground">Ground</option>
+        <option value="flying">Flying</option>
+        <option value="bug">Bug</option>
+        <option value="rock">Rock</option>
+        <option value="ghost">Ghost</option>
+        <option value="steel">Steel</option>
+        <option value="fairy">Fairy</option>
+    </select>
+    <button type="submit">Filter</button>
+</form>
+
+         <% if (error != null){ %>
+            <p><%= error%></p>
+         <% } %>
+         
+        <% if (move != null){ %>
+            <h2><%= move.name%></h2>
+            <p> Type: <%= move.type.name %>
+            <p> Damage Class: <%= move.damage_class.name%>
+            <p> Power: <%= move.power%>
+            <p> Accuracy: <%= move.accuracy %>
+            <p> pp: <%= move.pp %>
 
         <% if (moves.length === 0) { %>
             <p>No moves found.</p>
@@ -49,9 +62,11 @@
         </div>
 
         <div class="pager">
-            <% if (pageNumber > 1) { %><a href="/moves?page=<%= pageNumber - 1 %>" class="btn">Prev</a><% } %>
-            Page <%= pageNumber %> of <%= numberOfPages %>
-            <% if (pageNumber < numberOfPages) { %><a href="/moves?page=<%= pageNumber + 1 %>" class="btn">Next</a><% } %>
-        </div>
-    <% } %>
+        <% if (pageNumber > 1) { %><a href="/moves?page=<%= pageNumber - 1 %>&type=<%= type %>">Prev</a><% } %>
+        Page <%= pageNumber %> of <%= numberOfPages %>
+        <% if (pageNumber < numberOfPages) { %><a href="/moves?page=<%= pageNumber + 1 %>&type=<%= type %>">Next</a><% } %>
+    </div>
+    
+</body>
 <%- include('partials/footer') %>
+</html>
