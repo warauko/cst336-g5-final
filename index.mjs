@@ -347,7 +347,10 @@ app.get('/pokemon', async (req, res) => {
             types: d.types.map(t => t.type.name).join(', ')
         }));
 
-        res.render('pokemon', { pokemon, page, pages, search, type, region, types: POKEMON_TYPES, regions: REGIONS });
+        const teamId = req.query.teamId || '';
+        const slot = req.query.slot || '';
+
+        res.render('pokemon', { pokemon, page, pages, search, type, region, types: POKEMON_TYPES, regions: REGIONS, teamId, slot });
     } catch (err) {
         console.error('Pokemon page error:', err);
         res.status(500).send('Could not load Pokémon. Please try again.');
@@ -372,7 +375,7 @@ app.get('/pokemon/:name', async (req, res) => {
             abilities: d.abilities.map(a => a.ability.name.replace('-', ' ')).join(', '),
             stats: d.stats.map(s => ({ name: s.stat.name.replace('-', ' '), value: s.base_stat }))
         };
-        res.render('results', { mon });
+        res.render('results', { mon, teamId: req.query.teamId || '', slot: req.query.slot || '' });
     } catch (err) {
         res.status(404).render('results', { mon: null });
     }

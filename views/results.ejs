@@ -1,11 +1,20 @@
 <%- include('partials/header', { title: locals.mon ? mon.name : 'Results' }) %>
     <% if (locals.mon) { %>
-        <a href="/pokemon"><strong><button>Back</button></strong></a>
+        <a href="/pokemon<%= locals.teamId ? '?teamId=' + teamId + '&slot=' + slot : '' %>"><strong><button>Back</button></strong></a>
         <section class="build pokemon-detail">
             <h1>
                 <%= mon.name %> <small><br>Dex No. #<%= mon.id %></small>
             </h1>
             <img src="<%= mon.img %>" alt="<%= mon.name %>">
+
+            <% if (locals.teamId) { %>
+                <form method="post" action="/pokemon/select">
+                    <input type="hidden" name="teamId" value="<%= teamId %>">
+                    <input type="hidden" name="slot" value="<%= slot %>">
+                    <input type="hidden" name="pokemonId" value="<%= mon.id %>">
+                    <button>Add to Slot <%= slot %></button>
+                </form>
+            <% } %>
 
             <p><strong>Species:</strong> <%= mon.species %></p>
 
