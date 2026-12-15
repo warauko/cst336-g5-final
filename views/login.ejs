@@ -1,25 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
+    <%- include('partials/header', { title: 'Login' }) %>
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
 <body>
+<section class="form-card">
     <h1>Login</h1>
     <form action="/login" method="post">
         <label for="username-input">Username</label>
-        <input id="username-input" name="username">
-        <br/>
+        <input id="username-input" name="username" required>
+
         <label for="password-input">Password</label>
-        <input id="password-input" name="password">
+        <input id="password-input" name="password" type="password" required>
 
-        <button>Login</button>
-        
+        <div class="form-actions">
+            <button>Login</button>
+            <a class="btn btn-secondary" href="/newUser">Create Account</a>
+        </div>
     </form>
-
-     <a href="/newUser">
-        <button type="button"> Create User </button>
-    </a>
+</section>
 </body>
+<%- include('partials/footer') %>
 </html>

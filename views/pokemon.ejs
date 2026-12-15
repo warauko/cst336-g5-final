@@ -1,0 +1,53 @@
+<%- include('partials/header', { title: 'Pokémon' }) %>
+    <div class="items-head">
+        <h1>Pokémon</h1>
+    </div>
+    <form method="get" action="/pokemon">
+        <input name="search" value="<%= search %>" placeholder="Search Pokémon">
+
+        <select name="type">
+            <option value="">All types</option>
+            <% types.forEach(t=> { %>
+                <option value="<%= t %>" <%=t===type ? 'selected' : '' %>><%= t.charAt(0).toUpperCase() + t.slice(1) %>
+                </option>
+                <% }) %>
+        </select>
+
+        <select name="region">
+            <option value="">All regions</option>
+            <% Object.entries(regions).forEach(([key, r])=> { %>
+                <option value="<%= key %>" <%=key===region ? 'selected' : '' %>><%= r.label %>
+                </option>
+                <% }) %>
+        </select>
+
+        <button>Search</button>
+    </form>
+    <% if (pokemon.length===0) { %>
+        <p>No Pokémon found.</p>
+        <% } %>
+
+            <div class="item-grid">
+                <% pokemon.forEach(mon=> { %>
+                    <div class="item-card">
+                        <a href="/pokemon/<%= mon.name %>">
+                            <img src="<%= mon.img %>" alt="<%= mon.name %>">
+                            <strong>
+                                <%= mon.name %>
+                            </strong>
+                        </a>
+                        <p>#<%= mon.id %> · <%= mon.types %>
+                        </p>
+                    </div>
+                    <% }) %>
+            </div>
+
+            <div class="pager">
+                <% if (page> 1) { %><a href="?page=<%= page - 1 %>&search=<%= search %>" class="btn">Prev</a>
+                    <% } %>
+                        Page <%= page %> of <%= pages %>
+                                <% if (page < pages) { %><a href="?page=<%= page + 1 %>&search=<%= search %>"
+                                        class="btn">Next</a>
+                                    <% } %>
+            </div>
+            <%- include('partials/footer') %>

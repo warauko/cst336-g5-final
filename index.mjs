@@ -276,31 +276,119 @@ function isUserAuthenticated(req, res, next) {
     }
 }
 
+let pokemonNames = null;
+
+const POKEMON_TYPES = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
+
+const REGIONS = {
+    kanto: { label: 'Kanto', from: 1, to: 151 },
+    johto: { label: 'Johto', from: 152, to: 251 },
+    hoenn: { label: 'Hoenn', from: 252, to: 386 },
+    sinnoh: { label: 'Sinnoh', from: 387, to: 493 },
+    unova: { label: 'Unova', from: 494, to: 649 },
+    kalos: { label: 'Kalos', from: 650, to: 721 },
+    alola: { label: 'Alola', from: 722, to: 809 },
+    galar: { label: 'Galar', from: 810, to: 905 },
+    paldea: { label: 'Paldea', from: 906, to: 1025 }
+};
+
+const typeCache = {};
+
+async function pokemonOfType(type) {
+    if (!typeCache[type]) {
+        const data = await P.getTypeByName(type);
+        typeCache[type] = new Set(data.pokemon.map(p => p.pokemon.name));
+    }
+    return typeCache[type];
+}
+
+app.get('/pokemon', async (req, res) => {
+    try {
+        if (!pokemonNames) {
+            const list = await P.getPokemonsList({ limit: 1025, offset: 0 });
+            pokemonNames = list.results.map(p => p.name);
+        }
+
+        const search = (req.query.search || '').trim().toLowerCase();
+        const type = POKEMON_TYPES.includes(req.query.type) ? req.query.type : '';
+        const region = REGIONS[req.query.region] ? req.query.region : '';
+
+        let names = pokemonNames;
+        if (region) names = names.slice(REGIONS[region].from - 1, REGIONS[region].to);
+        if (type) {
+            const ofType = await pokemonOfType(type);
+            names = names.filter(n => ofType.has(n));
+        }
+        if (search) names = names.filter(n => n.includes(search.replace(/\s+/g, '-')));
+
+        const perPage = 24;
+        const pages = Math.max(1, Math.ceil(names.length / perPage));
+        const page = Math.min(Math.max(1, Number(req.query.page) || 1), pages);
+        const pageNames = names.slice((page - 1) * perPage, page * perPage);
+        const details = pageNames.length ? await P.getPokemonByName(pageNames) : [];
+        const pokemon = details.map(d => ({
+            id: d.id,
+            name: d.name,
+            img: d.sprites.front_default,
+            types: d.types.map(t => t.type.name).join(', ')
+        }));
+
+        res.render('pokemon', { pokemon, page, pages, search, type, region, types: POKEMON_TYPES, regions: REGIONS });
+    } catch (err) {
+        console.error('Pokemon page error:', err);
+        res.status(500).send('Could not load Pokémon. Please try again.');
+    }
+});
+
+app.get('/pokemon/:name', async (req, res) => {
+    try {
+        const d = await P.getPokemonByName(req.params.name.toLowerCase());
+        const speciesData = await P.getPokemonSpeciesByName(d.species.name);
+        const mon = {
+            id: d.id,
+            name: d.name,
+            species: speciesData.genera.find(g => g.language.name === 'en')?.genus || '',
+            img: d.sprites.front_default,
+            types: d.types.map(t => ({
+                name: t.type.name,
+                icon: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/${t.type.url.split('/').filter(Boolean).pop()}.png`
+            })),
+            height: d.height / 10,
+            weight: d.weight / 10,
+            abilities: d.abilities.map(a => a.ability.name.replace('-', ' ')).join(', '),
+            stats: d.stats.map(s => ({ name: s.stat.name.replace('-', ' '), value: s.base_stat }))
+        };
+        res.render('results', { mon });
+    } catch (err) {
+        res.status(404).render('results', { mon: null });
+    }
+});
+
 app.get('/moves', async (req, res) => {
 
     const perPage = 24;
     const pageNumber = Number(req.query.page) || 1;
 
-    if (pageNumber < 1){
+    if (pageNumber < 1) {
         pageNumber = 1;
     }
-     const pageStartIndex = (pageNumber - 1) * perPage;
-   
+    const pageStartIndex = (pageNumber - 1) * perPage;
 
-    let movesList = await P.getMovesList({ limit: perPage, offset: pageStartIndex});
+
+    let movesList = await P.getMovesList({ limit: perPage, offset: pageStartIndex });
     const numberOfPages = Math.ceil(movesList.count / perPage);
 
-    res.render("moves.ejs", { move: null, moves: movesList.results, error: null, pageNumber: pageNumber, numberOfPages:numberOfPages});
+    res.render("moves.ejs", { move: null, moves: movesList.results, error: null, pageNumber: pageNumber, numberOfPages: numberOfPages });
 
 })
 
 app.get('/searchMoves', async (req, res) => {
     let moveName = req.query.moveName;
 
-    try{
+    try {
         let move = await P.getMoveByName(moveName);
-        res.render("moves.ejs", { move: move, moves: [], error: null, pageNumber: 1, numberOfPages: 1})
-    } catch (err){
-        res.render("moves.ejs", { move: null, moves: [], error: "Move not found", pageNumber: 1, numberOfPages: 1})
+        res.render("moves.ejs", { move: move, moves: [], error: null, pageNumber: 1, numberOfPages: 1 })
+    } catch (err) {
+        res.render("moves.ejs", { move: null, moves: [], error: "Move not found", pageNumber: 1, numberOfPages: 1 })
     }
 })

@@ -1,0 +1,386 @@
+@font-face {
+    font-family: "Pokemon Solid";
+    src: url("/fonts/Pokemon Solid.ttf") format("truetype");
+    font-display: swap;
+}
+
+:root {
+    --red: #a61b24;
+    --red-dark: #5e1419;
+    --ink: #1f2430;
+    --muted: #6b7280;
+    --bg: #ffffff;
+    --card: #ffffff;
+    --line: #e2e5ea;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+}
+
+body::before {
+    animation: drift 20s linear infinite;
+    content: "";
+    position: fixed;       
+    inset: 0;             
+    z-index: -1;
+    background-image: url("/images/pokeloop.png");
+    background-repeat: repeat;
+    background-size: 140px;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+@keyframes drift {
+    to { background-position: 160px 160px; }
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+}
+
+h1 { margin: 0 0 16px; font-size: 1.8rem; }
+h2 { margin: 0 0 8px; font-size: 1.25rem; }
+
+a { color: var(--red-dark); }
+a:hover { color: var(--red); }
+
+.topnav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding: 12px 24px;
+    background: var(--red);
+    box-shadow: var(--shadow);
+}
+
+.topnav .brand {
+    font-family: "Pokemon Solid", system-ui, sans-serif;
+    font-size: 2em;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    text-decoration: none;
+    text-shadow: 2px 2px 0 #000000;
+}
+
+.topnav nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.topnav nav a {
+    padding: 6px 12px;
+    font-size: 1.4rem;
+    font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    border-radius: 6px;
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.topnav nav a:hover {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.site-footer {
+    padding: 16px;
+    text-align: center;
+    color: #d1d5db;
+    background: var(--ink);
+}
+
+.site-footer p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+select {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+    font: inherit;
+}
+
+input,
+button,
+.btn {
+    font: inherit;
+}
+
+input:not([type="checkbox"]):not([type="radio"]) {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+}
+
+input:focus {
+    outline: 2px solid var(--red);
+    outline-offset: 1px;
+}
+
+button,
+.btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--red);
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.btn:hover {
+    background: var(--red-dark);
+}
+
+.btn-secondary {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+
+.btn-secondary:hover {
+    background: var(--line);
+    color: var(--ink);
+}
+
+.form-card {
+    max-width: 380px;
+    margin: 24px auto;
+    padding: 24px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.form-card label {
+    display: block;
+    margin: 12px 0 4px;
+    font-weight: 600;
+}
+
+.form-card input {
+    width: 100%;
+}
+
+.form-card .form-actions,
+.hero .actions,
+.build-actions,
+.new-build {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.form-card .form-actions { margin-top: 20px; }
+.hero .actions { justify-content: center; margin-top: 16px; }
+.build-actions { align-items: center; margin-top: 12px; }
+
+.hero {
+    padding: 32px 24px;
+    margin-bottom: 24px;
+    text-align: center;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.hero p { color: var(--muted); }
+
+.build {
+    margin-bottom: 20px;
+    padding: 16px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.build-head,
+.items-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.build-head { margin-bottom: 12px; }
+.build-head span { color: var(--muted); font-size: 0.9rem; }
+
+.team-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.mon-card {
+    padding: 10px;
+    text-align: center;
+    font-size: 0.9rem;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.mon-card img {
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated;
+}
+
+.mon-card .moves { margin: 6px 0; }
+.mon-card .moves p { margin: 2px 0; }
+
+.mon-card.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    color: var(--muted);
+    border-style: dashed;
+    background: transparent;
+}
+
+.build-actions form {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+}
+
+main > form { margin-bottom: 16px; }
+
+.item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.item-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    text-align: center;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    outline: 2px solid var(--ink);
+}
+
+.item-card p {
+    margin: 6px 0 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.item-card form { margin-top: auto; }
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+    .topnav { justify-content: center; padding: 10px 12px; }
+    h1 { font-size: 1.5rem; }
+}
+
+.item-card a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.pokemon-detail {
+    max-width: 800px;
+    margin-top: 24px;
+    padding: 24px;
+}
+
+.pokemon-detail h1,
+.pokemon-detail td { text-transform: capitalize; }
+
+.pokemon-detail img { width: 160px; image-rendering: pixelated; }
+
+.pokemon-detail .type-icon {
+    width: auto;
+    height: 22px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+.pokemon-detail small {
+    font-size: 0.5em;
+    color: var(--muted);
+}
+
+.stats {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.stats td {
+    padding: 6px 8px;
+    text-transform: capitalize;
+}
+
+.stat-value {
+    font-weight: 600;
+    text-align: right;
+}
+
+.stat-bar {
+    width: 70%;
+}
+
+.stat-bar div {
+    height: 12px;
+    background: var(--red);
+    border-radius: 6px;
+}
+
+.stat-bar div.low {
+    background: #bd1206;
+}
+
+.stat-bar div.mid {
+    background: orange;
+}
+
+.stat-bar div.high {
+    background: green;
+}
