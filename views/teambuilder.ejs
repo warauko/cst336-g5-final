@@ -1,7 +1,6 @@
 <%- include('partials/header', { title: 'Team Builder' }) %>
     <div class="items-head">
         <h1>Team Builder</h1>
-        <a href="/teams">Back to My Teams</a>
     </div>
 
     <% if (locals.error) { %>
@@ -18,6 +17,7 @@
             <input name="teamName" maxlength="32" value="<%= team.TeamName %>" required>
             <button>Rename</button>
         </form>
+        <br>
 
         <div class="team-row">
             <% for (let slot = 1; slot <= 6; slot++) {
@@ -33,7 +33,7 @@
                             <% for (let m = 1; m <= 4; m++) {
                                  const moveName = mon['Move' + m]; %>
                                 <p>
-                                    <a href="/moves?teamId=<%= team.TeamID %>&slot=<%= slot %>&moveSlot=<%= m %>">
+                                    <a href="/moves?teamId=<%= team.TeamID %>&slot=<%= slot %>&moveSlot=<%= m %>&pokemonId=<%= mon.PokemonID %>">
                                         <%= moveName || '+ Choose move ' + m %>
                                     </a>
                                 </p>
@@ -46,9 +46,10 @@
                                 <%= mon.Item || 'Choose item' %>
                             </a>
                         </div>
-
+                        <br>
                         <a href="/pokemon?teamId=<%= team.TeamID %>&slot=<%= slot %>">Change Pokémon</a>
-
+                        <br>
+                        <br>
                         <form method="post" action="/teambuilder/<%= team.TeamID %>/remove"
                               onsubmit="return confirm('Remove <%= mon.Name %> from this team?')">
                             <input type="hidden" name="slot" value="<%= slot %>">
@@ -63,7 +64,7 @@
                 <% } %>
             <% } %>
         </div>
-
+        <br>
         <a class="btn" href="/account">Done</a>
     </section>
 <%- include('partials/footer') %>
