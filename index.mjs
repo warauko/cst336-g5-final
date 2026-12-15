@@ -18,6 +18,11 @@ const ITEM_CATEGORIES = {
     'effort-training': 'EV Training',
     'training': 'Training'
 };
+
+
+const MOVE_TYPES = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison',
+    'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
+
 const categoryCache = {};
 
 async function itemsInCategory(category) {
@@ -376,35 +381,43 @@ app.get('/pokemon/:name', async (req, res) => {
 app.get('/moves', async (req, res) => {
     try {
         const perPage = 24;
-        const first = await P.getMovesList({ limit: perPage, offset: 0 });
-        const numberOfPages = Math.max(1, Math.ceil(first.count / perPage));
+        const type = MOVE_TYPES.includes(req.query.type) ? req.query.type : '';
+
+        let allNames = null, total;
+        if (type) {
+            const typeData = await P.getTypeByName(type);
+            allNames = typeData.moves.map(m => m.name);
+            total = allNames.length;
+        } else {
+            total = (await P.getMovesList({ limit: 1, offset: 0 })).count;
+        }
+
+        const numberOfPages = Math.max(1, Math.ceil(total / perPage));
         const pageNumber = Math.min(Math.max(1, Number(req.query.page) || 1), numberOfPages);
+        const offset = (pageNumber - 1) * perPage;
 
-        const list = pageNumber === 1
-            ? first
-            : await P.getMovesList({ limit: perPage, offset: (pageNumber - 1) * perPage });
+        const names = type
+            ? allNames.slice(offset, offset + perPage)
+            : (await P.getMovesList({ limit: perPage, offset })).results.map(m => m.name);
 
-        // The list only has names, so fetch each move to get its type
-        const details = list.results.length
-            ? await P.getMoveByName(list.results.map(m => m.name))
-            : [];
+        const details = names.length ? await P.getMoveByName(names) : [];
         const moves = details.map(d => ({ name: d.name, type: d.type.name, damageClass: d.damage_class.name }));
 
-        res.render('moves.ejs', { move: null, moves, error: null, pageNumber, numberOfPages });
+        res.render('moves.ejs', { move: null, moves, error: null, pageNumber, numberOfPages, type });
     } catch (err) {
         console.error('Moves page error:', err);
         res.status(500).send('Could not load moves. Please try again.');
     }
 });
 
-app.get('/searchMoves', isUserAuthenticated, async (req, res) => {
+app.get('/searchMoves', async (req, res) => {
     let moveName = req.query.moveName;
 
     try {
         let move = await P.getMoveByName(moveName);
-        res.render("moves.ejs", { move: move, moves: [], error: null, pageNumber: 1, numberOfPages: 1 })
+        res.render("moves.ejs", { move: move, moves: [], error: null, pageNumber: 1, numberOfPages: 1, type: '' })
     } catch (err) {
-        res.render("moves.ejs", { move: null, moves: [], error: "Move not found", pageNumber: 1, numberOfPages: 1 })
+        res.render("moves.ejs", { move: null, moves: [], error: "Move not found", pageNumber: 1, numberOfPages: 1, type: '' })
     }
 })
 
