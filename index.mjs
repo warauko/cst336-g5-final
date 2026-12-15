@@ -18,6 +18,11 @@ const ITEM_CATEGORIES = {
     'effort-training': 'EV Training',
     'training': 'Training'
 };
+
+
+const MOVE_TYPES = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison',
+    'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
+
 const categoryCache = {};
 
 async function itemsInCategory(category) {
@@ -207,6 +212,13 @@ app.get('/account/:userId', async (req, res) => {
     }
 });
 
+app.get('/pokedex', async(req,res) => {
+    app.get('/pokedex', async (req, res) => {
+        const pokedexData = await P.getPokemonsList({ limit: -1 });
+        res.render('pokedex', { pokedexData });
+    });
+});
+
 
 
 app.get('/items', async (req, res) => {
@@ -366,59 +378,124 @@ app.get('/pokemon/:name', async (req, res) => {
     }
 });
 
+app.get('/moves', async (req, res) => {
+    try {
+        const perPage = 24;
+        const type = MOVE_TYPES.includes(req.query.type) ? req.query.type : '';
 
+        let allNames = null, total;
+        if (type) {
+            const typeData = await P.getTypeByName(type);
+            allNames = typeData.moves.map(m => m.name);
+            total = allNames.length;
+        } else {
+            total = (await P.getMovesList({ limit: 1, offset: 0 })).count;
+        }
 
+        const numberOfPages = Math.max(1, Math.ceil(total / perPage));
+        const pageNumber = Math.min(Math.max(1, Number(req.query.page) || 1), numberOfPages);
+        const offset = (pageNumber - 1) * perPage;
 
-app.get('/moves', isUserAuthenticated, async (req, res) => {
+        const names = type
+            ? allNames.slice(offset, offset + perPage)
+            : (await P.getMovesList({ limit: perPage, offset })).results.map(m => m.name);
 
-    const perPage = 24;
-    let pageNumber = Number(req.query.page) || 1;
-    let type = req.query.type || "";
+        const details = names.length ? await P.getMoveByName(names) : [];
+        const moves = details.map(d => ({ name: d.name, type: d.type.name, damageClass: d.damage_class.name }));
 
-
-    if (pageNumber < 1) {
-        pageNumber = 1;
+        res.render('moves.ejs', { move: null, moves, error: null, pageNumber, numberOfPages, type });
+    } catch (err) {
+        console.error('Moves page error:', err);
+        res.status(500).send('Could not load moves. Please try again.');
     }
+});
 
-    let numberOfPages = 1;
-    let moves = [];
-
-    if (type != ""){
-        let types = await P.getTypeByName(type);
-
-        let typeMoves = types.moves;
-
-        numberOfPages = Math.ceil(typeMoves.length / perPage);
-        pageNumber = Math.min (pageNumber, numberOfPages);
-
-        const pageStartIndex = (pageNumber - 1) * perPage;
-
-        moves = typeMoves.slice(pageStartIndex, pageStartIndex + perPage);
-
-    } else {
-     
-        let movesList = await P.getMovesList();
-
-        numberOfPages = Math.ceil(movesList.count / perPage);
-        pageNumber = Math.min(pageNumber, numberOfPages);
-        const pageStartIndex = (pageNumber - 1) * perPage;
-
-        movesList = await P.getMovesList({ limit: perPage, offset: pageStartIndex });
-        moves = movesList.results;
-
-    }
-
-    res.render("moves.ejs", { move: null, moves: moves, error: null, pageNumber: pageNumber, numberOfPages: numberOfPages, type: type});
-
-})
-
-app.get('/searchMoves', isUserAuthenticated, async (req, res) => {
+app.get('/searchMoves', async (req, res) => {
     let moveName = req.query.moveName;
 
     try {
         let move = await P.getMoveByName(moveName);
-        res.render("moves.ejs", { move: move, moves: [], error: null, pageNumber: 1, numberOfPages: 1 })
+        res.render("moves.ejs", { move: move, moves: [], error: null, pageNumber: 1, numberOfPages: 1, type: '' })
     } catch (err) {
-        res.render("moves.ejs", { move: null, moves: [], error: "Move not found", pageNumber: 1, numberOfPages: 1 })
+        res.render("moves.ejs", { move: null, moves: [], error: "Move not found", pageNumber: 1, numberOfPages: 1, type: '' })
     }
 })
+
+app.get('/teambuilder/:teamId', async (req, res) => {
+    if (!req.session.userId) return res.redirect('/login');
+    try {
+        const [teams] = await pool.query(
+            'SELECT * FROM Teams WHERE TeamID = ? AND UserID = ?',
+            [req.params.teamId, req.session.userId]);
+        if (teams.length === 0) return res.status(404).send('Team not found');
+
+        const team = teams[0];
+        try {
+            [team.pokemon] = await pool.query(
+                'SELECT * FROM TeamPokemon WHERE TeamID = ? ORDER BY Slot', [team.TeamID]);
+        } catch (err) {
+            if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+            team.pokemon = [];
+        }
+        res.render('teambuilder', { team });
+    } catch (err) {
+        console.error('Team builder error:', err);
+        res.status(500).send('Could not load the team. Please try again.');
+    }
+});
+
+app.post('/teambuilder/:teamId/remove', async (req, res) => {
+    if (!req.session.userId) return res.redirect('/login');
+    await pool.query(
+        `DELETE tp FROM TeamPokemon tp JOIN Teams t ON t.TeamID = tp.TeamID
+          WHERE tp.TeamID = ? AND tp.Slot = ? AND t.UserID = ?`,
+        [req.params.teamId, req.body.slot, req.session.userId]);
+    res.redirect(`/teambuilder/${req.params.teamId}`);
+});
+
+app.post('/pokemon/select', async (req, res) => {
+    if (!req.session.userId) return res.redirect('/login');
+    const { teamId, slot, pokemonId } = req.body;
+    const slotNum = Number(slot);
+    if (!(slotNum >= 1 && slotNum <= 6)) return res.status(400).send('Bad slot');
+
+    const [owned] = await pool.query(
+        'SELECT TeamID FROM Teams WHERE TeamID = ? AND UserID = ?', [teamId, req.session.userId]);
+    if (owned.length === 0) return res.status(404).send('Team not found');
+
+    const d = await P.getPokemonByName(Number(pokemonId));
+    const type = d.types[0].type.name;
+    const secType = d.types[1]?.type.name || null;
+
+    const [existing] = await pool.query(
+        'SELECT 1 FROM TeamPokemon WHERE TeamID = ? AND Slot = ?', [teamId, slotNum]);
+
+    if (existing.length > 0) {
+        await pool.query(
+            `UPDATE TeamPokemon
+                SET Pokemonid = ?, Name = ?, Type = ?, SecType = ?,
+                    Move1 = NULL, Move2 = NULL, Move3 = NULL, Move4 = NULL, Item = NULL
+              WHERE TeamID = ? AND Slot = ?`,
+            [d.id, d.name, type, secType, teamId, slotNum]);
+    } else {
+        await pool.query(
+            `INSERT INTO TeamPokemon (TeamID, Slot, Pokemonid, Name, Type, SecType)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [teamId, slotNum, d.id, d.name, type, secType]);
+    }
+    res.redirect(`/teambuilder/${teamId}`);
+});
+
+app.post('/moves/select', async (req, res) => {
+    if (!req.session.userId) return res.redirect('/login');
+    const { teamId, slot, moveName } = req.body;
+    const moveSlot = Number(req.body.moveSlot);
+    if (![1, 2, 3, 4].includes(moveSlot)) return res.status(400).send('Bad move slot');
+
+    await pool.query(
+        `UPDATE TeamPokemon tp JOIN Teams t ON t.TeamID = tp.TeamID
+            SET tp.Move${moveSlot} = ?
+          WHERE tp.TeamID = ? AND tp.Slot = ? AND t.UserID = ?`,
+        [moveName, teamId, slot, req.session.userId]);
+    res.redirect(`/teambuilder/${teamId}`);
+});
