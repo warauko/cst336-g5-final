@@ -210,6 +210,10 @@ app.get('/account/:userId', async (req, res) => {
 app.get('/pokedex', async(req,res) => {
     app.get('/pokedex', async (req, res) => {
         const pokedexData = await P.getPokemonsList({ limit: -1 });
+        res.render('pokedex', { pokedexData });
+    });
+});
+
 
 
 app.get('/items', async (req, res) => {
