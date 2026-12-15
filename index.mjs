@@ -265,12 +265,12 @@ app.get('/items', async (req, res) => {
 
 app.post('/items/select', async (req, res) => {
     if (!req.session.userId) return res.redirect('/login');
-    const { teamId, slot, itemId } = req.body;
+    const { teamId, slot, itemName } = req.body;
     await pool.query(
         `UPDATE TeamPokemon tp JOIN Teams t ON t.TeamID = tp.TeamID
             SET tp.Item = ?
           WHERE tp.TeamID = ? AND tp.Slot = ? AND t.UserID = ?`,
-        [itemId, teamId, slot, req.session.userId]
+        [itemName, teamId, slot, req.session.userId]
     );
     res.redirect(`/teambuilder/${teamId}`);
 });

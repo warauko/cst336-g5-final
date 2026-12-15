@@ -1,7 +1,10 @@
 <%- include('partials/header', { title: 'Items' }) %>
     <div class="items-head">
-        <h1><%= teamId ? 'Choose Item For Slot ' + slot : 'Items' %></h1>
-        <% if (teamId) { %><a href="/teambuilder/<%= teamId %>">Back</a><% } %>
+        <h1>
+            <%= teamId ? 'Choose Item For Slot ' + slot : 'Items' %>
+        </h1>
+        <% if (teamId) { %><a href="/teambuilder/<%= teamId %>">Back</a>
+            <% } %>
     </div>
 
     <form method="get" action="/items" class="filters">
@@ -46,7 +49,7 @@
                     <form method="post" action="/items/select">
                         <input type="hidden" name="teamId" value="<%= teamId %>">
                         <input type="hidden" name="slot" value="<%= slot %>">
-                        <input type="hidden" name="itemId" value="<%= item.id %>">
+                        <input type="hidden" name="itemName" value="<%= item.name %>">
                         <button>Choose</button>
                     </form>
                 <% } %>
@@ -54,10 +57,13 @@
         <% }) %>
     </div>
 
-    <% const pageLink = p => '/items?' + new URLSearchParams({ page: p, search, category, sort, ...(teamId ? { teamId, slot } : {}) }).toString(); %>
-    <div class="pager">
-        <% if (page > 1) { %><a href="<%= pageLink(page - 1) %>" class="btn">Prev</a><% } %>
-        Page <%= page %> of <%= pages %>
-        <% if (page < pages) { %><a href="<%= pageLink(page + 1) %>" class="btn">Next</a><% } %>
-    </div>
-<%- include('partials/footer') %>
+    <% const pageLink=p=> '/items?' + new URLSearchParams({ page: p, search, category, sort, ...(teamId ? { teamId, slot
+        } : {}) }).toString(); %>
+        <div class="pager">
+            <% if (page> 1) { %><a href="<%= pageLink(page - 1) %>" class="btn">Prev</a>
+                <% } %>
+                    Page <%= page %> of <%= pages %>
+                            <% if (page < pages) { %><a href="<%= pageLink(page + 1) %>" class="btn">Next</a>
+                                <% } %>
+        </div>
+        <%- include('partials/footer') %>
