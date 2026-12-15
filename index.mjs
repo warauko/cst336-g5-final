@@ -268,6 +268,8 @@ app.listen(3000, () => {
     console.log("Express server running on http://localhost:3000")
 });
 
+// Use this middleware function to restrict access 
+// to users in pages where they need to be logged in
 function isUserAuthenticated(req, res, next) {
     if (req.session.authenticated) {
         next();
@@ -364,25 +366,53 @@ app.get('/pokemon/:name', async (req, res) => {
     }
 });
 
-app.get('/moves', async (req, res) => {
+
+
+
+app.get('/moves', isUserAuthenticated, async (req, res) => {
 
     const perPage = 24;
-    const pageNumber = Number(req.query.page) || 1;
+    let pageNumber = Number(req.query.page) || 1;
+    let type = req.query.type || "";
+
 
     if (pageNumber < 1) {
         pageNumber = 1;
     }
-    const pageStartIndex = (pageNumber - 1) * perPage;
 
+    let numberOfPages = 1;
+    let moves = [];
 
-    let movesList = await P.getMovesList({ limit: perPage, offset: pageStartIndex });
-    const numberOfPages = Math.ceil(movesList.count / perPage);
+    if (type != ""){
+        let types = await P.getTypeByName(type);
 
-    res.render("moves.ejs", { move: null, moves: movesList.results, error: null, pageNumber: pageNumber, numberOfPages: numberOfPages });
+        let typeMoves = types.moves;
+
+        numberOfPages = Math.ceil(typeMoves.length / perPage);
+        pageNumber = Math.min (pageNumber, numberOfPages);
+
+        const pageStartIndex = (pageNumber - 1) * perPage;
+
+        moves = typeMoves.slice(pageStartIndex, pageStartIndex + perPage);
+
+    } else {
+     
+        let movesList = await P.getMovesList();
+
+        numberOfPages = Math.ceil(movesList.count / perPage);
+        pageNumber = Math.min(pageNumber, numberOfPages);
+        const pageStartIndex = (pageNumber - 1) * perPage;
+
+        movesList = await P.getMovesList({ limit: perPage, offset: pageStartIndex });
+        moves = movesList.results;
+
+    }
+
+    res.render("moves.ejs", { move: null, moves: moves, error: null, pageNumber: pageNumber, numberOfPages: numberOfPages, type: type});
 
 })
 
-app.get('/searchMoves', async (req, res) => {
+app.get('/searchMoves', isUserAuthenticated, async (req, res) => {
     let moveName = req.query.moveName;
 
     try {
