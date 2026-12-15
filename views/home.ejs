@@ -1,18 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-   <%- include('partials/header', { title: 'Home' }) %> 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pokebuilder</title>
-</head>
-<body>
+<%- include('partials/header', { title: 'Home' }) %>
+<style>
+    /* Only lays out the home menu; header and footer are left to styles.css like every other page */
+    .home-page {
+        min-height: calc(100vh - 14rem);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+    .home-menu {
+        display: grid;
+        width: max-content;
+        gap: 0.6rem;
+    }
+    .home-menu a { text-decoration: none; }
+    .home-menu button { width: 100%; }
+</style>
 
+<div class="home-page">
+    <h1>PokeBuilder</h1>
+    <nav class="home-menu">
+        <a href="/pokemon"><button type="button">Pokedex</button></a>
+        <a href="/moves"><button type="button">Moves</button></a>
+        <a href="/items"><button type="button">Items</button></a>
+        <a href="/account"><button type="button">My Teams</button></a>
 
-    <a href="/logout">
-        <button type="button"> Log Out</button>
-    </a>
-    
-</body>
+        <% if (userId) { %>
+            <a href="/logout"><button type="button">Log Out</button></a>
+        <% } else { %>
+            <a href="/login"><button type="button">Log In</button></a>
+        <% } %>
+    </nav>
+</div>
 <%- include('partials/footer') %>
-</html>
