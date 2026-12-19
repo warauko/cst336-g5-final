@@ -1,14 +1,14 @@
 <%- include('partials/header', { title: 'Moves' }) %>
-    <% const teamQS = locals.team ? '&' + new URLSearchParams(team).toString() : ''; %>
+    <% const teamQS = team ? '&' + new URLSearchParams(team).toString() : ''; %>
 
     <div class="items-head">
         <h1>Moves</h1>
-        <% if (locals.team) { %>
-            <a href="/teambuilder/<%= team.teamId %>">Back to team</a>
+        <% if (team) { %>
+            <a href="/teambuilder/<%= team.teamId %>" class="btn">Back</a>
         <% } %>
     </div>
 
-    <% if (locals.team) { %>
+    <% if (team) { %>
         <p>Choosing move <%= team.moveSlot %> for slot <%= team.slot %></p>
     <% } %>
 
@@ -35,7 +35,7 @@
         <p>Accuracy: <%= move.accuracy %></p>
         <p>PP: <%= move.pp %></p>
 
-        <% if (locals.team) { %>
+        <% if (team) { %>
             <form method="post" action="/moves/select">
                 <input type="hidden" name="teamId" value="<%= team.teamId %>">
                 <input type="hidden" name="slot" value="<%= team.slot %>">
@@ -49,7 +49,7 @@
         <p><a href="/moves<%= teamQS ? '?' + teamQS.slice(1) : '' %>" class="btn">Back to all moves</a></p>
     <% } else { %>
         <form action="/searchMoves" method="get">
-            <% if (locals.team) { %>
+            <% if (team) { %>
                 <% Object.entries(team).forEach(([k, v]) => { %>
                     <input type="hidden" name="<%= k %>" value="<%= v %>">
                 <% }) %>
@@ -59,7 +59,7 @@
         </form>
 
         <form action="/moves" method="get">
-    <% if (locals.team) { %>
+    <% if (team) { %>
         <% Object.entries(team).forEach(([k, v]) => { %>
             <input type="hidden" name="<%= k %>" value="<%= v %>">
         <% }) %>
@@ -105,7 +105,7 @@
             <% }) %>
         </div>
 
-        <% const pageLink = p => '/moves?' + new URLSearchParams({ page: p, type, ...(locals.team || {}) }).toString(); %>
+        <% const pageLink = p => '/moves?' + new URLSearchParams({ page: p, type, ...(team || {}) }).toString(); %>
         <div class="pager">
             <% if (pageNumber > 1) { %><a href="<%= pageLink(pageNumber - 1) %>" class="btn">Prev</a><% } %>
             Page <%= pageNumber %> of <%= numberOfPages %>

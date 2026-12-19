@@ -1,6 +1,7 @@
 <%- include('partials/header', { title: 'Pokémon' }) %>
     <div class="items-head">
-        <h1>Pokémon</h1>
+        <h1><%= teamId ? 'Choose Pokémon For Slot ' + slot : 'Pokémon' %></h1>
+        <% if (teamId) { %><a href="/teambuilder/<%= teamId %>" class="btn">Back</a><% } %>
     </div>
     <form method="get" action="/pokemon">
         <% if (teamId) { %>

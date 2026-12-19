@@ -44,8 +44,7 @@
                                             <%= mon.Name %>
                                         </strong>
                                         <div>
-                                            <%= mon.Type %>
-                                                <%= mon.SecType || '' %>
+                                            <%= mon.SecType ? mon.Type + ' / ' + mon.SecType : mon.Type %>
                                         </div>
                                         <div class="moves">
                                             <p>

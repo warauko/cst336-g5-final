@@ -3,8 +3,7 @@
         <h1>
             <%= teamId ? 'Choose Item For Slot ' + slot : 'Items' %>
         </h1>
-        <% if (teamId) { %><a href="/teambuilder/<%= teamId %>">Back</a>
-            <% } %>
+        <% if (teamId) { %><a href="/teambuilder/<%= teamId %>" class="btn">Back</a><% } %>
     </div>
 
     <form method="get" action="/items" class="filters">
