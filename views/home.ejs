@@ -4,6 +4,14 @@
     </section>
     <p>Look up Pokémon, moves and items, then save your own team builds.</p>
 
+    <section class="random-pokemon" aria-live="polite">
+        <h2>Random Pokémon</h2>
+        <img id="random-img" src="" alt="" hidden>
+        <p id="random-name">Loading...</p>
+        <p id="random-types"></p>
+        <button type="button" id="random-btn" class="btn">Show another</button>
+    </section>
+
     <div class="item-grid">
         <a class="item-card" href="/pokemon">
             <strong>Pokémon</strong>
@@ -22,4 +30,5 @@
             <p>See your saved teams and create a new build.</p>
         </a>
     </div>
+    <script src="/js/home.js"></script>
 <%- include('partials/footer') %>
