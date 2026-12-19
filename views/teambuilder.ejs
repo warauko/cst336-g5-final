@@ -27,7 +27,7 @@
                     <div class="mon-card">
                         <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/<%= mon.PokemonID %>.png" alt="<%= mon.Name %>">
                         <strong><%= mon.Name %></strong>
-                        <div><%= mon.Type %> <%= mon.SecType || '' %></div>
+                        <div><%= mon.SecType ? mon.Type + ' / ' + mon.SecType : mon.Type %></div>
 
                         <div class="moves">
                             <% for (let m = 1; m <= 4; m++) {

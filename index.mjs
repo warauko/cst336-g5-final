@@ -128,19 +128,6 @@ app.get('/logOut', isUserAuthenticated, async (req, res) => {
     });
 })
 
-app.get("/dbTest", async (req, res) => {
-    try {
-        const [rows] = await pool.query("SELECT CURDATE()");
-        res.send(rows);
-    } catch (err) {
-        console.error("Database error:", err);
-        res.status(500).send("Database error!");
-    }
-});
-
-
-
-
 app.post('/teams/new', async (req, res) => {
     if (!req.session.userId)
         return res.redirect('/login');
@@ -203,7 +190,7 @@ app.get('/account', async (req, res) => {
     }
 });
 
-app.get('/account/:userId', async (req, res) => {
+app.get('/account/:userId', isUserAuthenticated, async (req, res) => {
     try {
         await showAccount(req, res, req.params.userId);
     } catch (err) {
@@ -212,16 +199,16 @@ app.get('/account/:userId', async (req, res) => {
     }
 });
 
-app.get('/pokedex', async(req,res) => {
-    app.get('/pokedex', async (req, res) => {
-        const pokedexData = await P.getPokemonsList({ limit: -1 });
-        res.render('pokedex', { pokedexData });
-    });
+app.get('/pokedex', isUserAuthenticated, async (req, res) => {
+    const pokedexData = await P.getPokemonsList({ limit: -1 });
+    res.render('pokedex', { pokedexData });
 });
 
 
 
 app.get('/items', async (req, res) => {
+    if ((req.query.teamId || req.query.slot) && !req.session.authenticated) return res.redirect('/login');
+
     if (!holdableItems) {
         const attr = await P.getItemAttributeByName('holdable');
         holdableItems = attr.items.map(i => i.name).sort();
@@ -317,6 +304,8 @@ async function pokemonOfType(type) {
 }
 
 app.get('/pokemon', async (req, res) => {
+    if ((req.query.teamId || req.query.slot) && !req.session.authenticated) return res.redirect('/login');
+
     try {
         if (!pokemonNames) {
             const list = await P.getPokemonsList({ limit: 1025, offset: 0 });
@@ -358,6 +347,8 @@ app.get('/pokemon', async (req, res) => {
 });
 
 app.get('/pokemon/:name', async (req, res) => {
+    if ((req.query.teamId || req.query.slot) && !req.session.authenticated) return res.redirect('/login');
+
     try {
         const d = await P.getPokemonByName(req.params.name.toLowerCase());
         const speciesData = await P.getPokemonSpeciesByName(d.species.name);
@@ -382,31 +373,43 @@ app.get('/pokemon/:name', async (req, res) => {
 });
 
 app.get('/moves', async (req, res) => {
+    if ((req.query.teamId || req.query.slot || req.query.moveSlot || req.query.pokemonId) && !req.session.authenticated) {
+        return res.redirect('/login');
+    }
+
     try {
         const perPage = 24;
         const type = MOVE_TYPES.includes(req.query.type) ? req.query.type : '';
+        const teamId = req.query.teamId || '';
+        const slot = req.query.slot || '';
+        const moveSlot = req.query.moveSlot || '';
+        const pokemonId = req.query.pokemonId || '';
+        const team = (teamId && slot && moveSlot && pokemonId) ? { teamId, slot, moveSlot, pokemonId } : null;
 
-        let allNames = null, total;
-        if (type) {
-            const typeData = await P.getTypeByName(type);
-            allNames = typeData.moves.map(m => m.name);
-            total = allNames.length;
-        } else {
-            total = (await P.getMovesList({ limit: 1, offset: 0 })).count;
+        let allNames = null;
+        if (pokemonId) {
+            const mon = await P.getPokemonByName(Number(pokemonId));
+            allNames = mon.moves.map(m => m.move.name);
         }
+
+        if (type) {
+            const typeMoves = (await P.getTypeByName(type)).moves.map(m => m.name);
+            allNames = allNames ? allNames.filter(n => typeMoves.includes(n)) : typeMoves;
+        }
+
+        const total = allNames ? allNames.length : (await P.getMovesList({ limit: 1, offset: 0 })).count;
 
         const numberOfPages = Math.max(1, Math.ceil(total / perPage));
         const pageNumber = Math.min(Math.max(1, Number(req.query.page) || 1), numberOfPages);
         const offset = (pageNumber - 1) * perPage;
 
-        const names = type
-            ? allNames.slice(offset, offset + perPage)
-            : (await P.getMovesList({ limit: perPage, offset })).results.map(m => m.name);
+        const names = allNames ? allNames.slice(offset, offset + perPage) : (await P.getMovesList({ limit: perPage, offset })).results.map(m => m.name);
 
         const details = names.length ? await P.getMoveByName(names) : [];
         const moves = details.map(d => ({ name: d.name, type: d.type.name, damageClass: d.damage_class.name }));
 
-        res.render('moves.ejs', { move: null, moves, error: null, pageNumber, numberOfPages, type });
+        res.render('moves.ejs', { move: null, moves, error: null, pageNumber, numberOfPages, type, team });
+
     } catch (err) {
         console.error('Moves page error:', err);
         res.status(500).send('Could not load moves. Please try again.');
@@ -414,15 +417,21 @@ app.get('/moves', async (req, res) => {
 });
 
 app.get('/searchMoves', async (req, res) => {
-    let moveName = req.query.moveName;
+    if ((req.query.teamId || req.query.slot || req.query.moveSlot || req.query.pokemonId) && !req.session.authenticated) {
+        return res.redirect('/login');
+    }
+
+    const moveName = req.query.moveName;
+    const { teamId, slot, moveSlot, pokemonId } = req.query;
+    const team = (teamId && slot && moveSlot && pokemonId) ? { teamId, slot, moveSlot, pokemonId } : null;
 
     try {
-        let move = await P.getMoveByName(moveName);
-        res.render("moves.ejs", { move: move, moves: [], error: null, pageNumber: 1, numberOfPages: 1, type: '' })
+        const move = await P.getMoveByName(moveName);
+        res.render('moves.ejs', { move, moves: [], error: null, pageNumber: 1, numberOfPages: 1, type: '', team });
     } catch (err) {
-        res.render("moves.ejs", { move: null, moves: [], error: "Move not found", pageNumber: 1, numberOfPages: 1, type: '' })
+        res.render('moves.ejs', { move: null, moves: [], error: 'Move not found', pageNumber: 1, numberOfPages: 1, type: '', team });
     }
-})
+});
 
 app.get('/teambuilder/:teamId', async (req, res) => {
     if (!req.session.userId) return res.redirect('/login');
