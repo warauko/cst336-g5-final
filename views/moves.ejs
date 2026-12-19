@@ -22,7 +22,6 @@
             const effect = (move.effect_entries || []).find(e => e.language.name === 'en');
             const flavor = (move.flavor_text_entries || []).filter(f => f.language.name === 'en').pop();
             const raw = (effect && effect.short_effect) || (flavor && flavor.flavor_text) || '';
-            // Some effects contain a $effect_chance placeholder
             const description = raw
                 .replace(/\$effect_chance/g, move.effect_chance ?? '')
                 .replace(/\s+/g, ' ')
@@ -42,7 +41,7 @@
                 <input type="hidden" name="moveSlot" value="<%= team.moveSlot %>">
                 <input type="hidden" name="pokemonId" value="<%= team.pokemonId %>">
                 <input type="hidden" name="moveName" value="<%= move.name %>">
-                <button>Add <%= move.name %> to Slot <%= team.slot %></button>
+                <button>Add <%= move.name %> to Slot <%= team.moveSlot %></button>
             </form>
         <% } %>
 
